@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import { config } from './config.js';
 import { errorHandler, notFound } from './middleware/http.js';
 import { authRouter } from './routes/auth.js';
@@ -15,8 +16,10 @@ import { publicRouter } from './routes/public.js';
 
 export function createApp() {
   const app = express();
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  // Only the configured browser origins get CORS headers; everyone else is refused by the browser.
   app.use(cors({ origin: config.clientOrigins }));
-  app.use(express.json());
+  app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', time: new Date().toISOString() });
