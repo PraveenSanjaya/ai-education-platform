@@ -29,6 +29,8 @@ run(resolve(root, 'node_modules/tsx/dist/cli.mjs'), ['server/src/index.ts'], roo
   JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret-123',
   CLIENT_ORIGIN: `http://localhost:${CLIENT_PORT}`,
   GOOGLE_TRANSLATE_API_KEY: '',
+  ADMIN_EMAIL: 'e2e-admin@example.com',
+  ADMIN_PASSWORD: 'E2e-admin-pass-123',
 });
 run(
   resolve(root, 'node_modules/vite/bin/vite.js'),

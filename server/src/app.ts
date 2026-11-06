@@ -15,7 +15,7 @@ import { publicRouter } from './routes/public.js';
 
 export function createApp() {
   const app = express();
-  app.use(cors({ origin: config.clientOrigin }));
+  app.use(cors({ origin: config.clientOrigins }));
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
