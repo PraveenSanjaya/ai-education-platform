@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { errorHandler, notFound } from './middleware/http.js';
+import { makeAuthLimiter, makeLookupLimiter } from './middleware/rateLimit.js';
 import { authRouter } from './routes/auth.js';
 import { usersRouter } from './routes/users.js';
 import { adminRouter } from './routes/admin.js';
@@ -14,8 +15,16 @@ import { grammarRouter } from './routes/grammar.js';
 import { historyRouter, progressRouter } from './routes/history.js';
 import { publicRouter } from './routes/public.js';
 
-export function createApp() {
+export interface AppOptions {
+  /** Rate limits are on everywhere except unit tests, which register many users from one IP. */
+  rateLimits?: boolean;
+}
+
+export function createApp({ rateLimits = config.nodeEnv !== 'test' }: AppOptions = {}) {
   const app = express();
+  // Behind Render's proxy, req.ip must be the visitor's IP or every user would share one limit.
+  if (config.nodeEnv === 'production') app.set('trust proxy', 1);
+  if (rateLimits) app.locals.lookupLimiter = makeLookupLimiter();
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   // Only the configured browser origins get CORS headers; everyone else is refused by the browser.
   app.use(cors({ origin: config.clientOrigins }));
@@ -25,6 +34,7 @@ export function createApp() {
     res.json({ status: 'ok', time: new Date().toISOString() });
   });
 
+  if (rateLimits) app.use('/api/auth', makeAuthLimiter());
   app.use('/api/auth', authRouter);
   app.use('/api/public', publicRouter);
   app.use('/api/users', usersRouter);
