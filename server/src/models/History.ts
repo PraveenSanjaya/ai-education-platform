@@ -23,6 +23,7 @@ const schema = new Schema({
   wrongItems: { type: [wrongItemSchema], default: [] },
   createdAt: { type: Date, default: Date.now, index: true },
 });
+schema.index({ userId: 1, createdAt: -1 });
 
 export interface HistoryDoc {
   _id: Types.ObjectId;
