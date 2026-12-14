@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { rulesFor } from '../lib/challenge';
 import { useAuth } from '../context/AuthContext';
-import type { VocabQuestion } from '../lib/types';
+import type { SavedWord, VocabQuestion } from '../lib/types';
 import VocabRunner from '../components/VocabRunner';
 import type { VocabAnswer } from '../components/VocabRunner';
 import { Button, Card, ErrorMessage } from '../components/ui';
@@ -26,6 +26,24 @@ export default function VocabTests() {
   const [phase, setPhase] = useState<Phase>({ name: 'menu' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [counts, setCounts] = useState<{ total: number; mistakes: number } | null>(null);
+
+  const refreshCounts = useCallback(() => {
+    api<{ words: SavedWord[] }>('/words')
+      .then((r) => {
+        setCounts({
+          total: r.words.length,
+          mistakes: r.words.filter((w) => w.needsReview).length,
+        });
+      })
+      .catch(() => {
+        // Leave counts null so the menu remains usable even if the prefetch fails.
+      });
+  }, []);
+
+  useEffect(() => {
+    if (phase.name === 'menu') refreshCounts();
+  }, [phase.name, refreshCounts]);
 
   async function start(type: TestType) {
     setError('');
@@ -105,28 +123,56 @@ export default function VocabTests() {
     );
   }
 
+  const noWords = counts !== null && counts.total === 0;
+  const noMistakes = counts !== null && counts.mistakes === 0;
+
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">Vocabulary tests</h1>
       <ErrorMessage message={error} />
+      {noWords && (
+        <Card className="border-indigo-200 bg-indigo-50">
+          <p className="font-medium">You don&apos;t have any saved words yet.</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Save a few words in your word list first, then come back here to practise.
+          </p>
+          <Link
+            to="/words"
+            className="mt-3 inline-block rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            Add words
+          </Link>
+        </Card>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
-        {TYPES.map((t) => (
-          <Card key={t.key}>
-            <h2 className="font-semibold">{t.title}</h2>
-            <p className="mb-3 text-sm text-slate-600">{t.desc}</p>
-            <Button disabled={loading} onClick={() => start(t.key)}>
-              Start 10 questions
-            </Button>
-          </Card>
-        ))}
+        {TYPES.map((t) => {
+          const disabled = loading || noWords || (t.key === 'mistakes' && noMistakes);
+          const label =
+            noWords
+              ? 'Add words first'
+              : t.key === 'mistakes' && noMistakes
+                ? 'No mistakes to review yet'
+                : 'Start 10 questions';
+          return (
+            <Card key={t.key}>
+              <h2 className="font-semibold">{t.title}</h2>
+              <p className="mb-3 text-sm text-slate-600">{t.desc}</p>
+              <Button disabled={disabled} onClick={() => start(t.key)}>
+                {label}
+              </Button>
+            </Card>
+          );
+        })}
       </div>
-      <p className="text-sm text-slate-600">
-        No words yet?{' '}
-        <Link className="text-indigo-700 underline" to="/words">
-          Add some first
-        </Link>
-        .
-      </p>
+      {!noWords && (
+        <p className="text-sm text-slate-600">
+          Want more words?{' '}
+          <Link className="text-indigo-700 underline" to="/words">
+            Add some in Words
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 }
