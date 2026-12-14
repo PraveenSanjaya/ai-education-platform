@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { downloadWords, type ExportFormat } from '../lib/exportWords';
 import { useDebounce } from '../lib/useDebounce';
 import type { SavedWord } from '../lib/types';
 import AddWordForm from '../components/AddWordForm';
@@ -23,6 +24,7 @@ export default function Vocabulary() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('csv');
   const [pending, setPending] = useState<SavedWord | null>(null);
   const pendingRef = useRef<{ word: SavedWord; timer: ReturnType<typeof setTimeout> } | null>(null);
   const q = useDebounce(search.trim(), 250);
@@ -113,6 +115,27 @@ export default function Vocabulary() {
                 {label}
               </button>
             ))}
+          </div>
+          <div className="flex items-center gap-1.5 sm:ml-auto">
+            <select
+              aria-label="Download format"
+              value={exportFormat}
+              onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
+              disabled={loading || words.length === 0}
+              className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+            >
+              <option value="csv">CSV</option>
+              <option value="txt">TXT</option>
+              <option value="json">JSON</option>
+            </select>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={loading || words.length === 0}
+              onClick={() => downloadWords(words, exportFormat, filter)}
+            >
+              Download
+            </Button>
           </div>
         </div>
         <ErrorMessage message={error} />

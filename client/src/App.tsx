@@ -16,6 +16,7 @@ import Challenge from './pages/Challenge';
 import Tests from './pages/Tests';
 import PictureGame from './pages/PictureGame';
 import ListenType from './pages/ListenType';
+import NotFound from './pages/NotFound';
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
         <Route element={<ProtectedRoute admin />}>
           <Route path="/admin" element={<Admin />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

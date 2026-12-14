@@ -28,7 +28,10 @@ run(resolve(root, 'node_modules/tsx/dist/cli.mjs'), ['server/src/index.ts'], roo
   MONGODB_URI: mongo.getUri('e2e'),
   JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret-123',
   CLIENT_ORIGIN: `http://localhost:${CLIENT_PORT}`,
+  NODE_ENV: 'test', // turns the 10-per-15-minutes auth rate limit off; the suite registers many users
   GOOGLE_TRANSLATE_API_KEY: '',
+  ADMIN_EMAIL: 'e2e-admin@example.com',
+  ADMIN_PASSWORD: 'E2e-admin-pass-123',
 });
 run(
   resolve(root, 'node_modules/vite/bin/vite.js'),

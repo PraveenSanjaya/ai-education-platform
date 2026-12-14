@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { subscribeWaking } from '../lib/api';
 import { rulesFor } from '../lib/challenge';
 import { useTheme } from '../lib/theme';
 
@@ -27,6 +29,9 @@ export default function Layout() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
+  const [waking, setWaking] = useState(false);
+
+  useEffect(() => subscribeWaking(setWaking), []);
 
   const items =
     user?.role === 'admin'
@@ -110,6 +115,14 @@ export default function Layout() {
         tabIndex={-1}
         className={`mx-auto max-w-5xl p-4 focus:outline-none ${user ? 'main-with-tabs min-[700px]:pb-4' : ''}`}
       >
+        {waking && (
+          <p
+            role="status"
+            className="mb-4 rounded border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-700"
+          >
+            Waking up the server, this can take up to a minute…
+          </p>
+        )}
         <Outlet />
       </main>
       {user && (

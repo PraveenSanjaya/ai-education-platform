@@ -52,4 +52,10 @@ describe('App routing', () => {
     expect(stats).toHaveTextContent('482');
     expect(stats).toHaveTextContent('grammar lessons');
   });
+
+  it('shows a 404 page for unknown routes', async () => {
+    renderAt('/this-route-does-not-exist');
+    expect(await screen.findByRole('heading', { name: /page not found/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/');
+  });
 });
