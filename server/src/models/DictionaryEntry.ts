@@ -10,7 +10,7 @@ const schema = new Schema({
   sentenceHard: { type: String, default: '' },
   /** Emoji (or image URL) for the picture words game; set for concrete nouns. */
   imageUrl: { type: String, default: '' },
-  source: { type: String, enum: ['seed', 'api'], default: 'seed' },
+  source: { type: String, enum: ['seed', 'api', 'google'], default: 'seed' },
 });
 
 export const DictionaryEntry = model('DictionaryEntry', schema);
