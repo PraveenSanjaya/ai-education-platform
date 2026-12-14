@@ -1,10 +1,11 @@
 import { DictionaryEntry } from '../models/DictionaryEntry.js';
 import { lemmaCandidates } from './lemma.js';
 import type { Challenge } from '../models/User.js';
-import { translateToSinhala } from './translate.js';
+import { translateToSinhalaDetailed, type TranslateFailureReason } from './translate.js';
 
 export interface LookupResult {
   found: boolean;
+  reason?: TranslateFailureReason;
   english?: string;
   sinhala?: string;
   partOfSpeech?: string;
@@ -15,10 +16,9 @@ export interface LookupResult {
   imageUrl?: string;
   /** The base form that matched, when different from what the user typed (learns -> learn). */
   baseForm?: string;
-  source?: 'dictionary' | 'api';
+  source?: 'dictionary' | 'google';
 }
 
-/** Local dictionary first (exact, then base forms), then the translation API (cached). */
 /** The example sentence that matches the learner's challenge (falls back to the plain example). */
 export function sentenceFor(
   e: { example?: string; sentenceEasy?: string; sentenceHard?: string },
@@ -27,6 +27,7 @@ export function sentenceFor(
   return (challenge === 'hard' ? e.sentenceHard : e.sentenceEasy) || e.example || '';
 }
 
+/** Local dictionary first (exact, then base forms), then the translation API (cached). */
 export async function lookupWord(
   raw: string,
   challenge: Challenge = 'easy',
@@ -55,12 +56,12 @@ export async function lookupWord(
     }
   }
 
-  const translated = await translateToSinhala(word);
-  if (!translated) return { found: false };
+  const translated = await translateToSinhalaDetailed(word);
+  if (!translated.ok) return { found: false, reason: translated.reason };
   await DictionaryEntry.updateOne(
     { english: word },
-    { $setOnInsert: { english: word, sinhala: translated, source: 'api' } },
+    { $setOnInsert: { english: word, sinhala: translated.text, source: 'google' } },
     { upsert: true },
   );
-  return { found: true, english: word, sinhala: translated, source: 'api' };
+  return { found: true, english: word, sinhala: translated.text, source: 'google' };
 }
