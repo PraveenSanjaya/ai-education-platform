@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { api, tokenStore } from '../lib/api';
+import { api, setUnauthorizedHandler, tokenStore } from '../lib/api';
 import type { Level, User } from '../lib/types';
 import { pendingChallenge } from '../lib/challenge';
 
@@ -61,6 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.clear();
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
 
   const value = useMemo(
     () => ({ user, loading, login, register, logout, setUser, setChallenge }),
