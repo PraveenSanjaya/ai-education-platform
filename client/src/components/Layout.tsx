@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { subscribeWaking } from '../lib/api';
 import { rulesFor } from '../lib/challenge';
 import { useTheme } from '../lib/theme';
 
@@ -27,6 +29,9 @@ export default function Layout() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
+  const [waking, setWaking] = useState(false);
+
+  useEffect(() => subscribeWaking(setWaking), []);
 
   const items =
     user?.role === 'admin'
@@ -41,7 +46,7 @@ export default function Layout() {
       >
         Skip to content
       </a>
-      <header className="border-b bg-white">
+      <header className="sticky top-0 z-30 border-b bg-white safe-top">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 p-3">
           <Link to="/" className="mr-2 text-lg font-bold text-indigo-700">
             English for Sinhala
@@ -108,14 +113,22 @@ export default function Layout() {
       <main
         id="main"
         tabIndex={-1}
-        className={`mx-auto max-w-5xl p-4 focus:outline-none ${user ? 'pb-24 min-[700px]:pb-4' : ''}`}
+        className={`mx-auto max-w-5xl p-4 focus:outline-none ${user ? 'main-with-tabs min-[700px]:pb-4' : ''}`}
       >
+        {waking && (
+          <p
+            role="status"
+            className="mb-4 rounded border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-700"
+          >
+            Waking up the server, this can take up to a minute…
+          </p>
+        )}
         <Outlet />
       </main>
       {user && (
         <nav
           aria-label="Main (phone)"
-          className="fixed inset-x-0 bottom-0 z-40 border-t bg-white min-[700px]:hidden"
+          className="safe-tabbar fixed inset-x-0 bottom-0 z-40 border-t bg-white min-[700px]:hidden"
         >
           <ul className="mx-auto grid max-w-lg grid-flow-col auto-cols-fr">
             {items.map((n) => (

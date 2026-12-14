@@ -45,6 +45,15 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     res.status(400).json({ error: formatZod(err) });
     return;
   }
+  const type = (err as { type?: string } | null)?.type;
+  if (type === 'entity.too.large') {
+    res.status(413).json({ error: 'That request is too large' });
+    return;
+  }
+  if (type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'The request body is not valid JSON' });
+    return;
+  }
   console.error(err);
   res.status(500).json({ error: 'Something went wrong on the server' });
 }

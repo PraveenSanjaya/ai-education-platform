@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
 import { parse, wrap } from '../middleware/http.js';
+import { lookupLimit } from '../middleware/rateLimit.js';
 import { lookupWord, sentenceFor } from '../services/dictionary.js';
 import { DictionaryEntry } from '../models/DictionaryEntry.js';
 import { Word } from '../models/Word.js';
@@ -16,6 +17,7 @@ const querySchema = z.object({
 
 dictionaryRouter.get(
   '/lookup',
+  lookupLimit,
   wrap(async (req, res) => {
     const { word } = parse(querySchema, req.query);
     res.json(await lookupWord(word, req.user!.challenge ?? 'easy'));
