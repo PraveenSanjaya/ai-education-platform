@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import mongoose from 'mongoose';
 import { config } from './config.js';
 import { errorHandler, notFound } from './middleware/http.js';
 import { makeAuthLimiter, makeLookupLimiter } from './middleware/rateLimit.js';
@@ -30,8 +31,14 @@ export function createApp({ rateLimits = config.nodeEnv !== 'test' }: AppOptions
   app.use(cors({ origin: config.clientOrigins }));
   app.use(express.json({ limit: '100kb' }));
 
+  const version = process.env.npm_package_version ?? '1.0.0';
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', time: new Date().toISOString() });
+    const dbUp = mongoose.connection.readyState === 1;
+    res.status(dbUp ? 200 : 503).json({
+      status: dbUp ? 'ok' : 'degraded',
+      db: dbUp ? 'up' : 'down',
+      version,
+    });
   });
 
   if (rateLimits) app.use('/api/auth', makeAuthLimiter());
